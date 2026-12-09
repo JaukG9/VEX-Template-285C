@@ -3,7 +3,9 @@
 ![PROS 4.2.2](https://img.shields.io/badge/PROS-4.2.2-orange)
 ![LemLib 0.5.6](https://img.shields.io/badge/LemLib-0.5.6-blue)
 
-VEX V5 robotics repository featuring a template using PROS and LemLib. Start each season's code from here.
+A starting-point VEX V5 robot code template built by Team 285C (Discobots Chaos), using [PROS](https://pros.cs.purdue.edu/) as the runtime/build system and [LemLib](https://lemlib.readthedocs.io/en/stable/) for odometry and PID-based motion control.
+
+This is a **template repo**, not a finished robot program. The goal is to skip re-writing the same competition boilerplate (lifecycle callbacks, drivetrain/odometry setup, an autonomous selector) at the start of every season and instead start from a working skeleton.
 
 > **This README is a fill-in template too.** Once you start a new season, replace every `___` with your robot's real info, and delete this note and the [Starting a new season](#starting-a-new-season) section.
 
@@ -27,20 +29,22 @@ On top of LemLib, the template comes with:
 - [Project layout](#project-layout)
 - [Building and uploading](#building-and-uploading)
 - [Roadmap](#roadmap)
+- [Credits](#credits)
 
 ## Starting a new season
 
 Everything that needs a real number is set to `0` (or left blank) with a comment, so nothing moves until it's set up. Go through these in order:
 
-1. **Rename the project.** Change `project_name` in [project.pros](project.pros) and the title of this README.
-2. **Ports.** Fill in the drive motor ports in [drivetrain.cpp](src/robot/drivetrain.cpp), the intake, lift, and piston ports in [robot-config.cpp](src/robot/robot-config.cpp), and the IMU port in [odometry.cpp](src/robot/odometry.cpp). Negative ports reverse a motor. Write the full wiring in the TODO list at the top of `robot-config.cpp`.
-3. **Drivetrain.** Set the track width, wheel size, drivetrain rpm, and horizontal drift in `drivetrain.cpp`.
-4. **Tracking wheels (if any).** Uncomment them in `odometry.cpp` and swap them in for the `nullptr`s in `sensors`.
-5. **Drive PID.** Tune the lateral and angular controllers in `odometry.cpp` with [LemLib's PID tuning guide](https://lemlib.readthedocs.io/en/stable/tutorials/4_pid_tuning.html).
-6. **Motion chaining.** Set the four `CHAIN_` constants in [odometry.h](include/robot/odometry.h) (see [Motion chaining](#motion-chaining)). Until then, the `chainTo` functions act like the normal LemLib motions.
-7. **Lift PID.** Tune `kP`, `kI`, `kD`, `kG`, and `I_RANGE` at the bottom of `odometry.cpp` (see [Lift PID](#lift-pid)). If the robot has no lift, delete the lift code and the `run_lift` task in `initialize()`.
-8. **Mechanisms.** Rename `intake`, `lift`, and `piston` to match the robot. Copy `piston_change()` and `piston_activated` for every piston.
-9. **Autons.** Write the routines in [autos.cpp](src/robot/autos.cpp), name their buttons in `autonSelector()`, and call them in the `switch` in [main.cpp](src/main.cpp).
+1. **Make a copy.** Click **"Use this template"** on GitHub (or clone the repo) to start a new project from this base.
+2. **Rename the project.** Change `project_name` in [project.pros](project.pros) (currently `"V5 Template"`) and the title of this README.
+3. **Ports.** Fill in the drive motor ports in [drivetrain.cpp](src/robot/drivetrain.cpp), the intake, lift, and piston ports in [robot-config.cpp](src/robot/robot-config.cpp), and the IMU port in [odometry.cpp](src/robot/odometry.cpp). Negative ports reverse a motor. Write the full wiring in the TODO list at the top of `robot-config.cpp`.
+4. **Drivetrain.** Set the track width, wheel size, drivetrain rpm, and horizontal drift in `drivetrain.cpp`.
+5. **Tracking wheels (if any).** Uncomment them in `odometry.cpp` and swap them in for the `nullptr`s in `sensors`.
+6. **Drive PID.** Tune the lateral and angular controllers in `odometry.cpp` with [LemLib's PID tuning guide](https://lemlib.readthedocs.io/en/stable/tutorials/4_pid_tuning.html).
+7. **Motion chaining.** Set the four `CHAIN_` constants in [odometry.h](include/robot/odometry.h) (see [Motion chaining](#motion-chaining)). Until then, the `chainTo` functions act like the normal LemLib motions.
+8. **Lift PID.** Tune `kP`, `kI`, `kD`, `kG`, and `I_RANGE` at the bottom of `odometry.cpp` (see [Lift PID](#lift-pid)). If the robot has no lift, delete the lift code and the `run_lift` task in `initialize()`.
+9. **Mechanisms.** Rename `intake`, `lift`, and `piston` to match the robot. Copy `piston_change()` and `piston_activated` for every piston.
+10. **Autons.** Write the routines in [autos.cpp](src/robot/autos.cpp), name their buttons in `autonSelector()`, and call them in the `switch` in [main.cpp](src/main.cpp).
 
 ## Season log
 
@@ -184,6 +188,10 @@ The PID task is in [odometry.cpp](src/robot/odometry.cpp), and the helpers are i
 
 The selector uses a small `Button` class in [autos.h](include/robot/autos.h). Each button draws itself on the brain and checks for touches. It waits for the finger to lift before counting the press, so one tap can't select two things. The selector stops on its own once the robot is enabled.
 
+### Sharing code between files
+
+Any new variables, objects, functions, or other things you want to use in other files should be externed in the corresponding `.h` file, using the framework `extern var_type var_name` or `extern function()`. For example, the `autonomousSelection` variable is already externed in [autos.h](include/robot/autos.h) through `extern int autonomousSelection` for use in the main file.
+
 ## Project layout
 
 ```text
@@ -211,12 +219,12 @@ template/
 
 ## Building and uploading
 
-You need [VS Code](https://code.visualstudio.com/) with the [PROS extension](https://marketplace.visualstudio.com/items?itemName=sigbots.pros). The PROS kernel (4.2.2) and LemLib (0.5.6) are already in the repo, so there's nothing else to install.
+You need [VS Code](https://code.visualstudio.com/) with the [PROS extension](https://marketplace.visualstudio.com/items?itemName=sigbots.pros) (the standalone PROS CLI also works). The PROS kernel (4.2.2) and LemLib (0.5.6) are already in the repo, so there's nothing else to install. The V5 Brain and Controller need VEXos updated to match the PROS kernel this project targets (kernel 4.2.2, per `project.pros`). The template assumes you know the basics of C++, PROS, and LemLib; it isn't a tutorial for any of them.
 
 1. Clone the repo and open the project folder in VS Code.
 2. The PROS extension picks up `project.pros` on its own.
 3. Plug the brain or controller into your computer over USB.
-4. In the PROS sidebar, click **Build and Upload**.
+4. In the PROS sidebar, click **Build and Upload**. From the CLI, run `pros make` then `pros upload`.
 
 Before a match:
 
@@ -226,3 +234,7 @@ Before a match:
 ## Roadmap
 
 - ___
+
+## Credits
+
+Built by Ayaan Goswami for Team 285C, on top of [PROS](https://pros.cs.purdue.edu/) and [LemLib](https://lemlib.readthedocs.io/en/stable/).
