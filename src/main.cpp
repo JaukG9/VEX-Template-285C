@@ -31,8 +31,16 @@ void initialize(){
 	// initialize the brain screen
 	pros::lcd::initialize();
 
-	// calibrate sensors
+	// calibrate sensors (keep the robot still while the IMU calibrates)
 	chassis.calibrate();
+
+	// set pistons to their starting states
+	piston.set_value(piston_activated);
+
+	// start the lift PID task (the lift should be all the way down when the program starts)
+	pros::Task run_lift(lift_PID);
+
+	/* initialize any other sensors, pistons, or tasks here */
 }
 
 
@@ -84,15 +92,20 @@ void competition_initialize(){
 void autonomous(){
 	// erase screen for autonomous start
 	pros::screen::erase();
-	autonomousSelection;
 
-	// run the selected autonomous routine
+	// run the selected autonomous routine (numbers come from autonSelector() in autos.cpp)
 	switch(autonomousSelection){
-		case 0: skills(); break;
-		case 1: skip(); break;
-		case 2: /* call your function here */; break;
-		/* add any more cases based on your number of autons */
-		default: break;
+		case 0: skip(); break;					// Skip
+		case 1: left_auton(); break;			// Left, button 1
+		case 2: right_auton(); break;			// Right, button 1
+		case 3: /* call your function here */ break;	// Left, button 2
+		case 4: /* call your function here */ break;	// Right, button 2
+		case 5: /* call your function here */ break;	// Left, button 3
+		case 6: /* call your function here */ break;	// Right, button 3
+		case 7: /* call your function here */ break;	// Left, button 4
+		case 8: /* call your function here */ break;	// Right, button 4
+		case 9: skills(); break;				// Skills
+		default: skip(); break;
 	}
 }
 
@@ -111,18 +124,51 @@ void autonomous(){
 
 void opcontrol() {
 	/* initialize any opcontrol specific variables here */
+	bool manual_lifting = false;	// whether the driver is moving the lift right now
 
 
 	/* run any one-time, start of opcontrol() code here */
+	do_lift_PID = false;	// lift stays still (brake mode) until the driver moves it
 
 
 	// infinite loop for inputs and robot control
 	while (true) {
-		// tank drive (you can choose to run arcade or others)
+		// tank drive (you can switch to arcade() or others)
 		tank();
 
-		/* run any necessary robot functions based on controller input here */
+		// intake (hold R1 to intake, R2 to outtake)
+		if(controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){
+			intake_control(127);
+		}else if(controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)){
+			intake_control(-127);
+		}else{
+			intake_brake();
+		}
 
+		// lift (hold L2 to raise, L1 to lower, then the PID holds it where the driver let go)
+		bool L1 = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1);
+		bool L2 = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
+		if(L1 != L2){
+			manual_lifting = true;
+			lift_manual(L2);
+		}else if(manual_lifting){
+			manual_lifting = false;
+			lift_pos(get_lift_pos());
+		}else if(!do_lift_PID){
+			lift.brake();
+		}
+
+		// piston (press A to toggle)
+		if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)){
+			piston_change();
+		}
+
+		/* run any other necessary robot functions based on controller input here */
+
+
+		// print the robot's pose to the brain (useful for finding auton coordinates)
+		lemlib::Pose pose = chassis.getPose();
+		pros::lcd::print(0, "X: %.2f  Y: %.2f  Theta: %.2f", pose.x, pose.y, pose.theta);
 
 		// 20ms downtime to prevent CPU starvation & resource exhaustion
 		pros::delay(20);

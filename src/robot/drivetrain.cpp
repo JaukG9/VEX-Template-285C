@@ -19,7 +19,7 @@ pros::MotorGroup right_mg({/* DEFINE YOUR PORTS HERE */}, pros::MotorGearset::bl
 /* creation of drivetrain */
 lemlib::Drivetrain drivetrain(&left_mg,                     // left motor group
                               &right_mg,                    // right motor group
-                              0,                            // ____ inch track width
+                              0,                            // ____ inch track width (center of left wheels to center of right wheels)
                               lemlib::Omniwheel::NEW_325,   // using new 3.25" omnis
                               0,                            // drivetrain rpm (___ = ___rpm * (__/__ gear ratio))
                               0                             // horizontal drift (8 if traction wheels, 2 otherwise)

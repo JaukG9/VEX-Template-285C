@@ -5,6 +5,8 @@
 
 void skip();
 void skills();
+void left_auton();
+void right_auton();
 
 class Button{
     public:
@@ -31,7 +33,7 @@ class Button{
         if((status.touch_status == pros::E_TOUCH_PRESSED || status.touch_status == pros::E_TOUCH_HELD)
             && xCoord >= x && xCoord <= x + width
             && yCoord >= y && yCoord <= y + height){
-                
+
             while(pros::c::screen_touch_status().touch_status != pros::E_TOUCH_RELEASED){
                 pros::delay(10);
             }
